@@ -1,0 +1,13 @@
+Koyeb for backend API and Neon for postgres.
+FireBase + Google Auth backend, 
+
+ihavenoorganisationkenya
+
+Hope u get my deisgn and workflow intentions. If not then I'm explicitly commanding you to ask me multiple as deemed sufficient explicit follow-up questions. 
+
+Summarize our current architecture, modified files, bug status, and exact next steps into AGENT_STATE.md. AGENT_STATE.md. is included in .gitignore
+
+B4 hitting limit:
+"Summarize our current state, modified files, and the exact next step into .ai/PROGRESS.md."
+After hitting limit:
+"Read .ai/PROGRESS.md and continue from the next step."
