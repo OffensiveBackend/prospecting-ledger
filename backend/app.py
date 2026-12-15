@@ -466,7 +466,6 @@ def validate_custom_values(
     definitions = db.scalars(
         select(CustomFieldDefinition).where(
             CustomFieldDefinition.user_id == user_id,
-            CustomFieldDefinition.is_active.is_(True),
         )
     ).all()
     definitions_by_key = {definition.key: definition for definition in definitions}
@@ -482,14 +481,18 @@ def validate_custom_values(
         present = definition.key in values
         value = values.get(definition.key)
 
-        if require_required_fields and definition.is_required:
+        if (
+            definition.is_active
+            and require_required_fields
+            and definition.is_required
+        ):
             if not present or value is None or value == "":
                 raise HTTPException(
                     status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                     detail=f"Custom field '{definition.label}' is required.",
                 )
 
-        if not present or value is None:
+        if not definition.is_active or not present or value is None:
             continue
 
         valid = True

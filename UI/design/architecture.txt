@@ -1,0 +1,19 @@
+UI/src/
+├── api.js
+├── firebaseClient.js
+├── App.js
+├── App.css
+├── components/
+│   ├── Sidebar.js
+│   ├── AuthGate.js
+│   ├── ProspectForm.js
+│   ├── ProspectTable.js
+│   ├── ProspectCards.js
+│   ├── ProspectFilters.js
+│   ├── CustomFields.js
+│   └── StatusToggle.js
+└── pages/
+    ├── ProspectsPage.js
+    ├── AddProspectPage.js
+    ├── CustomFieldsPage.js
+    └── SettingsPage.js
