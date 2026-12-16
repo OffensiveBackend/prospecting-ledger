@@ -1,4 +1,4 @@
-Koyeb for backend API and Neon for postgres.
+Render for backend API and Neon for postgres.
 FireBase + Google Auth backend, 
 
 ihavenoorganisationkenya

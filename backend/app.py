@@ -127,6 +127,7 @@ ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
         "FRONTEND_ORIGINS", "http://localhost:3000"
+        # "https://prospecting-ledger.vercel.app/"
     ).split(",")
     if origin.strip()
 ]
@@ -629,13 +630,23 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Handle vercel domain name variants
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_credentials=False,
-    allow_methods=["GET", "POST", "PATCH", "DELETE"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_origin_regex=r"^https://prospecting-ledger-.*\.vercel\.app$",
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
+
+# app.add_middleware(
+#     CORSMiddleware,
+#     allow_origins=ALLOWED_ORIGINS,
+#     allow_credentials=False,
+#     allow_methods=["GET", "POST", "PATCH", "DELETE"],
+#     allow_headers=["Authorization", "Content-Type"],
+# )
 
 
 @app.get("/health")
