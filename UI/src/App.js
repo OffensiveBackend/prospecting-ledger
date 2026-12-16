@@ -15,8 +15,10 @@ import CustomFields from './components/CustomFields';
 import ProspectForm from './components/ProspectForm';
 import { ProspectCards, ProspectTable } from './components/ProspectViews';
 import Sidebar from './components/Sidebar';
+import BrandMark from './components/BrandMark';
+import LandingPage from './components/LandingPage';
+import SignInPage from './components/SignInPage';
 import {
-  firebaseConfigError,
   observeAuth,
   signInWithGoogle,
   signOutUser,
@@ -42,8 +44,14 @@ const websiteStatuses = [
   ['needs_improvement', 'Needs improvement'],
 ];
 
+function currentRoute() {
+  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+  return ['/sign-in', '/app'].includes(pathname) ? pathname : '/';
+}
+
 function App() {
   const [user, setUser] = useState(undefined);
+  const [route, setRoute] = useState(currentRoute);
   const [activeView, setActiveView] = useState('prospects');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [theme, setTheme] = useState(
@@ -68,6 +76,31 @@ function App() {
   const [notice, setNotice] = useState('');
   const noticeTimerRef = useRef(null);
   const prospectsRequestRef = useRef(0);
+
+  function navigateTo(path, replace = false) {
+    if (window.location.pathname !== path) {
+      const method = replace ? 'replaceState' : 'pushState';
+      window.history[method]({}, '', path);
+    }
+    setRoute(path);
+  }
+
+  useEffect(() => {
+    function handlePopState() {
+      setRoute(currentRoute());
+    }
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (user && route === '/sign-in') {
+      navigateTo('/app', true);
+    } else if (user === null && route === '/app') {
+      navigateTo('/sign-in', true);
+    }
+  }, [route, user]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -395,63 +428,31 @@ function App() {
     setPage((current) => ({ ...current, offset: nextOffset }));
   }
 
-  if (user === undefined) {
+  if (route === '/') {
+    return <LandingPage onNavigate={navigateTo} />;
+  }
+
+  if (route === '/sign-in') {
+    return (
+      <SignInPage
+        error={error}
+        onSignIn={handleSignIn}
+        onNavigate={navigateTo}
+      />
+    );
+  }
+
+  if (user === undefined || (route === '/app' && !user)) {
     return (
       <div className="app-loading">
-        <span className="brand-mark">P</span>
+        <BrandMark />
         <p>Preparing your workspace...</p>
       </div>
     );
   }
 
   if (!user) {
-    return (
-      <main className="auth-screen">
-        <section className="auth-card" aria-labelledby="auth-heading">
-          <header className="auth-brand">
-            <span className="brand-mark">P</span>
-            <span>Prospect Ledger</span>
-          </header>
-
-          <div className="auth-copy">
-            <p className="eyebrow">Private workspace</p>
-            <h1 id="auth-heading">Welcome to your ledger.</h1>
-            <p>
-              Turn scattered prospect research into a clear, organized path to
-              meaningful work.
-            </p>
-          </div>
-
-          {firebaseConfigError && (
-            <div className="inline-alert error">
-              Firebase configuration is incomplete: {firebaseConfigError}.
-            </div>
-          )}
-          {error && <div className="inline-alert error">{error}</div>}
-
-          <button
-            type="button"
-            className="google-button"
-            onClick={handleSignIn}
-            disabled={Boolean(firebaseConfigError)}
-          >
-            <span className="google-mark" aria-hidden="true">G</span>
-            <span>Continue with Google</span>
-          </button>
-
-          <p className="auth-note">
-            New here or returning? Continuing with Google creates your account
-            on your first visit and signs you back in thereafter.
-          </p>
-
-          <footer className="auth-footer">
-            <span>Research</span>
-            <span>Outreach</span>
-            <span>Opportunity</span>
-          </footer>
-        </section>
-      </main>
-    );
+    return <SignInPage error={error} onSignIn={handleSignIn} onNavigate={navigateTo} />;
   }
 
   return (

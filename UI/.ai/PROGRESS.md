@@ -3,6 +3,9 @@
 ## Current state
 
 - The Create React App frontend is implemented as a responsive, authenticated prospect-management application.
+- A public marketing homepage now lives at `/`; `/sign-in` hosts unified Google authentication and `/app` remains the protected ledger.
+- The homepage presents an illustrative ledger preview, a four-step workflow, and multiple prospect research channels. Google advanced search operators are described as one manual research method; the product does not search or scrape websites.
+- The Google research section includes five supplied Kenyan Instagram/name searches in selectable query panels with accessible copy-to-clipboard controls and visible copy/error feedback.
 - Firebase Google authentication is configured locally with public frontend values from `UI/.env.local`; the file is ignored by Git and must not be committed.
 - The API client targets `https://prospecting-ledger-api.onrender.com` through `REACT_APP_API_URL`.
 - The UI uses the established editorial-luxury design system: warm ivory, ink, stone, olive, Cormorant Garamond, Inter, restrained borders, deliberate spacing, and responsive composition.
@@ -26,7 +29,11 @@
 ## Modified frontend files
 
 - `UI/src/App.js` — application screens, auth gating, state, API coordination, filters, pagination, and workflow actions.
-- `UI/src/App.css` — complete responsive design system and component styling.
+- `UI/src/App.css` — responsive application styling, public homepage, query panels, and authentication presentation.
+- `UI/src/components/LandingPage.js` — public homepage copy, product preview, workflow, and copyable prospect research searches.
+- `UI/src/components/SignInPage.js` — Google authentication page, linked from the public homepage.
+- `UI/src/components/BrandMark.js` — shared rendering of the supplied logo asset.
+- `UI/vercel.json` — SPA fallback for direct visits to `/sign-in` and `/app`.
 - `UI/src/index.css` — global typography, theme foundation, focus, and selection styles.
 - `UI/src/api.js` — authenticated FastAPI client, error handling, CRUD, filters, field management, and CSV download.
 - `UI/src/firebaseClient.js` — Firebase initialization, Google sign-in, sign-out, and auth-state observation.
@@ -35,7 +42,7 @@
 - `UI/src/components/ProspectForm.js` — add/edit form with dynamic custom fields.
 - `UI/src/components/ProspectViews.js` — desktop table and mobile grouped cards.
 - `UI/src/components/CustomFields.js` — custom-field management UI.
-- `UI/src/App.test.js` — authentication-screen regression test.
+- `UI/src/App.test.js` — homepage, sign-in route, clipboard, and existing feature regression tests.
 - `UI/package.json` and `UI/package-lock.json` — exact frontend dependency versions and lock state.
 - `UI/public/index.html` — application metadata and title.
 - `UI/requirements.txt` — exact frontend dependency names and versions for project documentation; npm remains the actual installation mechanism.

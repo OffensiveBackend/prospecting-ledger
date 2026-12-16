@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import BrandMark from './BrandMark';
 import { Icon } from '../icons';
 
 const navigation = [
@@ -55,7 +56,7 @@ export default function Sidebar({
       />
       <aside className={`sidebar ${open ? 'is-open' : ''}`}>
         <div className="brand">
-          <span className="brand-mark">P</span>
+          <BrandMark />
           <span>
             <strong>Prospect Ledger</strong>
             <small>Freelance workspace</small>

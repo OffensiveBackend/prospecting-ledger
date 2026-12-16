@@ -4,7 +4,78 @@ import CustomFields from './components/CustomFields';
 import ProspectForm from './components/ProspectForm';
 import { ProspectCards, ProspectTable } from './components/ProspectViews';
 
+beforeEach(() => {
+  window.history.replaceState({}, '', '/');
+});
+
+test('renders the public homepage with the planned prospect research content', () => {
+  render(<App />);
+  expect(
+    screen.getByRole('heading', {
+      name: /turn prospect research into a pipeline you can trust/i,
+    }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(/sometimes called google dorking/i),
+  ).toBeInTheDocument();
+  expect(
+    screen.getAllByRole('button', { name: /^copy:/i }),
+  ).toHaveLength(5);
+  const signInLinks = screen.getAllByRole('link', {
+    name: /open your ledger/i,
+  });
+  expect(signInLinks.length).toBeGreaterThan(0);
+  expect(signInLinks[0]).toHaveAttribute('href', '/sign-in');
+  fireEvent.click(signInLinks[0]);
+  expect(
+    screen.getByRole('heading', { name: /welcome to your ledger/i }),
+  ).toBeInTheDocument();
+  expect(window.location.pathname).toBe('/sign-in');
+});
+
+test('copies a Google prospecting query and announces completion', async () => {
+  const clipboardDescriptor = Object.getOwnPropertyDescriptor(
+    navigator,
+    'clipboard',
+  );
+  const writeText = jest.fn().mockResolvedValue();
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText },
+  });
+
+  try {
+    render(<App />);
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Copy: Find Kenyan lifestyle creators',
+      }),
+    );
+
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith(
+        'site:instagram.com/ ("Kenyan lifestyle creator" OR "Kenyan lifestyle influencer")',
+      );
+    });
+    expect(
+      await screen.findByRole('button', {
+        name: 'Copied: Find Kenyan lifestyle creators',
+      }),
+    ).toHaveTextContent('Copied');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Find Kenyan lifestyle creators search query copied to clipboard.',
+    );
+  } finally {
+    if (clipboardDescriptor) {
+      Object.defineProperty(navigator, 'clipboard', clipboardDescriptor);
+    } else {
+      delete navigator.clipboard;
+    }
+  }
+});
+
 test('renders the sign-in experience when Firebase is not configured', () => {
+  window.history.replaceState({}, '', '/sign-in');
   render(<App />);
   expect(
     screen.getByRole('heading', { name: /welcome to your ledger/i }),
@@ -14,6 +85,18 @@ test('renders the sign-in experience when Firebase is not configured', () => {
   ).toBeDisabled();
   expect(
     screen.getByText(/new here or returning/i),
+  ).toBeInTheDocument();
+});
+
+test('redirects signed-out visitors from the protected app route', async () => {
+  window.history.replaceState({}, '', '/app');
+  render(<App />);
+
+  await waitFor(() => {
+    expect(window.location.pathname).toBe('/sign-in');
+  });
+  expect(
+    screen.getByRole('heading', { name: /welcome to your ledger/i }),
   ).toBeInTheDocument();
 });
 
