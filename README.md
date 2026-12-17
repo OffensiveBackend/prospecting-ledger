@@ -1,0 +1,1 @@
+Architected and deployed a decoupled full-stack web application using React (Vercel), FastAPI/Node (Render), and serverless PostgreSQL (Neon), implementing automated Git-based CI/CD pipelines and cross-origin security.
